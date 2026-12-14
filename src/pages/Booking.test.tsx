@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { addMonths, format, setDate } from "date-fns";
 
 vi.mock("@/integrations/supabase/client", async () => {
   const { supabaseMock } = await import("@/test/supabase-mock");
@@ -48,8 +49,8 @@ beforeEach(() => {
   });
 });
 
-/** Picks the last selectable day in the currently displayed calendar month. */
-async function pickFutureDate(user: ReturnType<typeof userEvent.setup>) {
+/** Picks a day in next month's calendar, defaulting to the last selectable day. */
+async function pickFutureDate(user: ReturnType<typeof userEvent.setup>, day?: number) {
   const dateButton = screen.getByRole("button", { name: /pick a date|choose/i });
   await user.click(dateButton);
 
@@ -67,8 +68,11 @@ async function pickFutureDate(user: ReturnType<typeof userEvent.setup>) {
         : Array.from(cell.querySelectorAll("button"))
     )
     .filter((b) => !b.disabled && /^\d+$/.test(b.textContent?.trim() ?? ""));
-  expect(dayButtons.length).toBeGreaterThan(0);
-  await user.click(dayButtons[dayButtons.length - 1]);
+  const dayButton = day === undefined
+    ? dayButtons[dayButtons.length - 1]
+    : dayButtons.find((button) => button.textContent?.trim() === String(day));
+  expect(dayButton).toBeDefined();
+  await user.click(dayButton!);
 }
 
 async function selectTimeSlot(
@@ -114,6 +118,36 @@ describe("Booking page — step 1 (hall selection)", () => {
       expect(screen.getByText(/wedding ceremony/i)).toBeInTheDocument()
     );
     expect(screen.queryByText(/select a mandapam/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("Booking page — slot availability", () => {
+  it("labels Full Day unavailable when the morning alone is booked", async () => {
+    const user = userEvent.setup();
+    setTableData({
+      bookings: [{
+        hall_id: dbHall.id,
+        event_date: format(setDate(addMonths(new Date(), 1), 15), "yyyy-MM-dd"),
+        event_start_time: "09:00:00",
+        event_end_time: "14:00:00",
+        section_id: null,
+        status: "confirmed",
+      }],
+    });
+    renderWithProviders(<Booking />, {
+      route: "/booking?hall=chelva-mahal",
+      path: "/booking",
+    });
+
+    await screen.findByText(/wedding ceremony/i);
+    await pickFutureDate(user, 15);
+    await user.click(screen.getByRole("combobox"));
+
+    const fullDay = await screen.findByRole("option", { name: /full day.*unavailable/i });
+    expect(fullDay).toHaveAttribute("data-disabled");
+    expect(fullDay).toHaveClass("line-through");
+    expect(screen.getByRole("option", { name: /morning.*booked/i })).toHaveAttribute("data-disabled");
+    expect(screen.getByRole("option", { name: /evening.*available/i })).not.toHaveAttribute("data-disabled");
   });
 });
 

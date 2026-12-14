@@ -103,6 +103,12 @@ const getTimeSlots = (t: (key: string) => string) => [
   { id: "fullday", label: t("booking.time.fullday") },
 ];
 
+const timeSlotMap: Record<string, { start: string; end: string }> = {
+  morning: { start: "09:00", end: "14:00" },
+  evening: { start: "14:00", end: "18:00" },
+  fullday: { start: "09:00", end: "18:00" },
+};
+
 const BOOKING_REF_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MIN_ADVANCE_AMOUNT = 5000;
 
@@ -283,6 +289,21 @@ const BookingPage = () => {
       isSectionAvailable(bookingData.timeSlot, section.id)
     );
   }, [hallSections, bookingData.timeSlot, hasMultipleSections, isSectionAvailable]);
+
+  const fullDayBookings = bookings.filter(
+    (booking) =>
+      booking.event_start_time?.slice(0, 5) === timeSlotMap.fullday.start &&
+      booking.event_end_time?.slice(0, 5) === timeSlotMap.fullday.end
+  );
+  const isFullDayBooked = fullDayBookings.some((booking) => !booking.section_id) || (
+    bookingData.sectionId
+      ? fullDayBookings.some((booking) => booking.section_id === bookingData.sectionId)
+      : hasMultipleSections
+        ? hallSections.length === sectionCount && hallSections.every((section) =>
+            fullDayBookings.some((booking) => booking.section_id === section.id)
+          )
+        : fullDayBookings.length > 0
+  );
 
   const updateBookingData = (field: keyof BookingData, value: string | string[] | Date | undefined) => {
     setBookingData((prev) => {
@@ -575,13 +596,7 @@ const BookingPage = () => {
         setIsRevalidating(true);
         const eventDateStr = format(bookingData.eventDate, "yyyy-MM-dd");
         
-        // Get time slot times
-        const timeSlotMap: Record<string, { start: string; end: string }> = {
-          morning: { start: "09:00", end: "14:00" },
-          evening: { start: "14:00", end: "18:00" },
-          fullday: { start: "09:00", end: "18:00" },
-        };
-      const selectedSlotTimes = timeSlotMap[bookingData.timeSlot];
+        const selectedSlotTimes = timeSlotMap[bookingData.timeSlot];
         
         // Check for confirmed bookings with conflicting time slots
         const { data: existingBookings } = await supabase
@@ -697,12 +712,6 @@ const BookingPage = () => {
         }
       }
 
-      // Map time slot to actual times
-      const timeSlotMap: Record<string, { start: string; end: string }> = {
-        morning: { start: "09:00", end: "14:00" },
-        evening: { start: "14:00", end: "18:00" },
-        fullday: { start: "09:00", end: "18:00" },
-      };
       const times = timeSlotMap[bookingData.timeSlot] || { start: null, end: null };
 
       // Build special requests from menu and services (sanitize by limiting length)
@@ -1446,6 +1455,9 @@ const BookingPage = () => {
                           const isSlotAvailableForSection = bookingData.sectionId 
                             ? isSectionAvailable(slot.id, bookingData.sectionId)
                             : isSlotAvailable(slot.id);
+                          const unavailableLabel = slot.id === "fullday" && !isFullDayBooked
+                            ? t("booking.time.unavailable")
+                            : "Booked";
                           
                           return (
                             <SelectItem 
@@ -1461,7 +1473,7 @@ const BookingPage = () => {
                                 {isSlotAvailableForSection ? (
                                   <span className="text-green-600 text-xs">✓ Available</span>
                                 ) : (
-                                  <span className="text-destructive text-xs">Booked</span>
+                                  <span className="text-destructive text-xs">{unavailableLabel}</span>
                                 )}
                               </span>
                             </SelectItem>
