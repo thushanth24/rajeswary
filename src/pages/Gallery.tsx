@@ -22,12 +22,6 @@ import chelvaPalace03 from "@/assets/Chelva Palace 03.webp";
 import chelvaPalace04 from "@/assets/Chelva Palace 04.webp";
 import chelvaPalace05 from "@/assets/Chelva Palace 05.webp";
 
-import karpakaHall01 from "@/assets/Karpaka Raajeshwariy Wedding Hall 01.webp";
-import karpakaHall02 from "@/assets/Karpaka Raajeshwariy Wedding Hall 02.webp";
-import karpakaHall03 from "@/assets/Karpaka Raajeshwariy Wedding Hall 03.webp";
-import karpakaHall04 from "@/assets/Karpaka Raajeshwariy Wedding Hall 04.webp";
-import karpakaHall05 from "@/assets/Karpaka Raajeshwariy Wedding Hall 05.webp";
-
 import tellipalai01 from "@/assets/Raajeshwariy Wedding Hall Tellipalai 01.webp";
 import tellipalai02 from "@/assets/Raajeshwariy Wedding Hall Tellipalai 02.webp";
 import tellipalai03 from "@/assets/Raajeshwariy Wedding Hall Tellipalai 03.webp";
@@ -81,8 +75,9 @@ const GalleryPage = () => {
     const fetchUploadedAlbums = async () => {
       const { data, error } = await (supabase as any)
         .from("hall_gallery_albums")
-        .select("id, title, description, event_date, halls(name), hall_gallery_photos(*)")
+        .select("id, title, description, event_date, halls!inner(name), hall_gallery_photos(*)")
         .eq("is_active", true)
+        .eq("halls.is_active", true)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -141,18 +136,6 @@ const GalleryPage = () => {
       ],
     },
     {
-      id: "karpaka",
-      title: "Karpaka Raajeshwariy Events",
-      description: "Memorable moments at our beautiful venue",
-      images: [
-        { src: karpakaHall01, alt: "Karpaka Hall Event 1", caption: "Wedding Ceremony" },
-        { src: karpakaHall02, alt: "Karpaka Hall Event 2", caption: "Reception Party" },
-        { src: karpakaHall03, alt: "Karpaka Hall Event 3", caption: "Sangeet Night" },
-        { src: karpakaHall04, alt: "Karpaka Hall Event 4", caption: "Mehendi Function" },
-        { src: karpakaHall05, alt: "Karpaka Hall Event 5", caption: "Haldi Ceremony" },
-      ],
-    },
-    {
       id: "tellipalai",
       title: "Raajeshwariy Tellipalai Events",
       description: "Traditional celebrations in serene surroundings",
@@ -188,7 +171,6 @@ const GalleryPage = () => {
         { src: serviceDecoration, alt: "Decoration 1", caption: "Floral Mandap" },
         { src: chelvaMahal01, alt: "Decoration 2", caption: "Stage Decoration" },
         { src: chelvaPalace01, alt: "Decoration 3", caption: "Hall Setup" },
-        { src: karpakaHall01, alt: "Decoration 4", caption: "Traditional Décor" },
         { src: tellipalai01, alt: "Decoration 5", caption: "Entrance Decoration" },
       ],
     },
@@ -200,7 +182,6 @@ const GalleryPage = () => {
         { src: servicePhotography, alt: "Photography 1", caption: "Wedding Shoot" },
         { src: chelvaMahal02, alt: "Photography 2", caption: "Couple Portrait" },
         { src: chelvaPalace02, alt: "Photography 3", caption: "Candid Moments" },
-        { src: karpakaHall02, alt: "Photography 4", caption: "Family Photos" },
         { src: tellipalai02, alt: "Photography 5", caption: "Ceremony Coverage" },
       ],
     },
@@ -212,7 +193,6 @@ const GalleryPage = () => {
         { src: serviceDjMusic, alt: "DJ Music 1", caption: "DJ Setup" },
         { src: chelvaMahal03, alt: "DJ Music 2", caption: "Dance Floor" },
         { src: chelvaPalace03, alt: "DJ Music 3", caption: "Live Music" },
-        { src: karpakaHall03, alt: "DJ Music 4", caption: "Sound System" },
         { src: kondavil01, alt: "DJ Music 5", caption: "Party Night" },
       ],
     },
@@ -225,7 +205,6 @@ const GalleryPage = () => {
         { src: serviceJewellery, alt: "Makeup 2", caption: "Traditional Styling" },
         { src: chelvaMahal04, alt: "Makeup 3", caption: "Mehendi Artist" },
         { src: chelvaPalace04, alt: "Makeup 4", caption: "Hair Styling" },
-        { src: karpakaHall04, alt: "Makeup 5", caption: "Bride Ready" },
       ],
     },
     {
@@ -236,7 +215,6 @@ const GalleryPage = () => {
         { src: cateringBuffet, alt: "Catering 1", caption: "Buffet Setup" },
         { src: chelvaMahal05, alt: "Catering 2", caption: "Food Display" },
         { src: chelvaPalace05, alt: "Catering 3", caption: "Traditional Feast" },
-        { src: karpakaHall05, alt: "Catering 4", caption: "Sweet Counter" },
         { src: tellipalai03, alt: "Catering 5", caption: "Live Kitchen" },
       ],
     },

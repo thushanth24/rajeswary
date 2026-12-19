@@ -59,6 +59,12 @@ interface HallSectionOption {
 }
 
 const ITEMS_PER_PAGE = 10;
+const bookingSortOptions = {
+  recent: { column: 'created_at', ascending: false },
+  eventEarliest: { column: 'event_date', ascending: true },
+  eventLatest: { column: 'event_date', ascending: false },
+} as const;
+type BookingSort = keyof typeof bookingSortOptions;
 
 const paymentColors: Record<string, string> = {
   unpaid: 'bg-muted text-muted-foreground border-border',
@@ -130,6 +136,7 @@ const BookingsManagement = () => {
   const [internalNotes, setInternalNotes] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [hallFilter, setHallFilter] = useState<string>('all');
+  const [bookingSort, setBookingSort] = useState<BookingSort>('recent');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -142,6 +149,7 @@ const BookingsManagement = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editConflictMessage, setEditConflictMessage] = useState<string | null>(null);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
+  const { column: sortColumn, ascending: sortAscending } = bookingSortOptions[bookingSort];
   const [editValues, setEditValues] = useState({
     customer_name: '',
     customer_phone: '',
@@ -264,7 +272,8 @@ const BookingsManagement = () => {
       let query = supabase
         .from('bookings')
         .select('*, halls(name), hall_sections(name)', { count: 'exact' })
-        .order('created_at', { ascending: false });
+        .order(sortColumn, { ascending: sortAscending })
+        .order('id', { ascending: false });
 
       if (statusFilter !== 'all') {
         query = query.eq('status', statusFilter as any);
@@ -304,7 +313,7 @@ const BookingsManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, statusFilter, hallFilter, debouncedSearch, isHallManager, managerHallIds, managerHallsLoaded, toast]);
+  }, [currentPage, statusFilter, hallFilter, debouncedSearch, sortColumn, sortAscending, isHallManager, managerHallIds, managerHallsLoaded, toast]);
 
   useEffect(() => {
     fetchBookings();
@@ -484,7 +493,8 @@ const BookingsManagement = () => {
       let query = supabase
         .from('bookings')
         .select('*, halls(name), hall_sections(name)')
-        .order('created_at', { ascending: false });
+        .order(sortColumn, { ascending: sortAscending })
+        .order('id', { ascending: false });
 
       if (statusFilter !== 'all') {
         query = query.eq('status', statusFilter as any);
@@ -1092,7 +1102,7 @@ const BookingsManagement = () => {
               {isHallManager ? 'Manage bookings for your hall' : 'View and manage all bookings'}
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -1131,6 +1141,25 @@ const BookingsManagement = () => {
                       {hall.name}
                     </SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+            )}
+
+            {isHallManager && (
+              <Select
+                value={bookingSort}
+                onValueChange={(value: BookingSort) => {
+                  setBookingSort(value);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger aria-label="Sort bookings" className="w-full sm:w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="recent">Recently Booked</SelectItem>
+                  <SelectItem value="eventEarliest">Event Date (Earliest First)</SelectItem>
+                  <SelectItem value="eventLatest">Event Date (Latest First)</SelectItem>
                 </SelectContent>
               </Select>
             )}

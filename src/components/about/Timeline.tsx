@@ -19,14 +19,9 @@ const timelineEvents: TimelineEvent[] = [
     description: "Just a week later, Chelva Mahal opened its doors on October 27, 2012, expanding our presence.",
   },
   {
-    year: "September 2013",
-    title: "Karpaka Raajeshwariy Wedding Hall",
-    description: "Karpaka Raajeshwariy Wedding Hall in Urumpirai was inaugurated on September 7, 2013.",
-  },
-  {
     year: "June 2016",
     title: "Raajeshwariy Wedding Hall Tellipalai",
-    description: "Our fourth venue opened in Tellipalai on June 22, 2016, bringing elegance to the north.",
+    description: "Our Tellipalai venue opened on June 22, 2016, bringing elegance to the north.",
   },
   {
     year: "May 2017",

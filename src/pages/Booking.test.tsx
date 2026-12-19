@@ -39,6 +39,11 @@ const dbHall = {
   is_active: true,
 };
 
+const sections = [
+  { id: "aambal", name: "Aambal Aranku", hall_id: dbHall.id, is_active: true, capacity_min: 300, capacity_max: 450 },
+  { id: "malligai", name: "Malligai Aranku", hall_id: dbHall.id, is_active: true, capacity_min: 300, capacity_max: 800 },
+];
+
 beforeEach(() => {
   resetSupabaseMock();
   setTableData({
@@ -119,6 +124,36 @@ describe("Booking page — step 1 (hall selection)", () => {
     );
     expect(screen.queryByText(/select a mandapam/i)).not.toBeInTheDocument();
   });
+
+  it.each(["", "&section=unknown"])("requires a section for a direct multi-section hall link (%s)", async (sectionQuery) => {
+    setTableData({ hall_sections: sections });
+    const user = userEvent.setup();
+    renderWithProviders(<Booking />, { route: `/booking?hall=${dbHall.slug}${sectionQuery}`, path: "/booking" });
+
+    const section = await screen.findByRole("radio", { name: /Malligai Aranku/i });
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
+    expect(screen.queryByText(/wedding ceremony/i)).not.toBeInTheDocument();
+
+    await user.click(section);
+    await user.click(screen.getByRole("button", { name: /next/i }));
+    expect(await screen.findByText(/wedding ceremony/i)).toBeInTheDocument();
+  });
+
+  it("starts on step 2 when the link selects a valid section of the hall", async () => {
+    setTableData({ hall_sections: sections });
+    renderWithProviders(<Booking />, { route: `/booking?hall=${dbHall.slug}&section=malligai`, path: "/booking" });
+
+    expect(await screen.findByText(/wedding ceremony/i)).toBeInTheDocument();
+    expect(screen.getByText("Malligai Aranku")).toBeInTheDocument();
+  });
+
+  it("returns to hall selection when a booking link points outside the active hall list", async () => {
+    renderWithProviders(<Booking />, { route: "/booking?hall=retired-hall", path: "/booking" });
+
+    expect(await screen.findByText(/select a mandapam/i)).toBeInTheDocument();
+    expect(screen.getByText(dbHall.name)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
+  });
 });
 
 describe("Booking page — slot availability", () => {
@@ -152,10 +187,11 @@ describe("Booking page — slot availability", () => {
 });
 
 describe("Booking page — full happy path", () => {
-  it("walks through all 3 steps and inserts the booking", async () => {
+  it.each([null, "malligai"])("inserts the booking with the expected section (%s)", async (sectionId) => {
+    if (sectionId) setTableData({ hall_sections: sections });
     const user = userEvent.setup();
     renderWithProviders(<Booking />, {
-      route: "/booking?hall=chelva-mahal",
+      route: `/booking?hall=chelva-mahal${sectionId ? `&section=${sectionId}` : ""}`,
       path: "/booking",
     });
 
@@ -194,6 +230,7 @@ describe("Booking page — full happy path", () => {
     )!;
     expect(insert.payload).toMatchObject({
       hall_id: "hall-uuid-1",
+      section_id: sectionId,
       event_start_time: "09:00",
       event_end_time: "14:00",
       customer_name: "Test Customer",

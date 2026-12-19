@@ -23,18 +23,6 @@ import raajeshwariyTellipalai07 from "@/assets/Raajeshwariy Wedding Hall Tellipa
 import raajeshwariyTellipalai08 from "@/assets/Raajeshwariy Wedding Hall Tellipalai 08.webp";
 import raajeshwariyTellipalai09 from "@/assets/Raajeshwariy Wedding Hall Tellipalai 09.webp";
 
-// Import static images for Karpaka Raajeshwariy
-import karpakaRaajeshwariy01 from "@/assets/Karpaka Raajeshwariy Wedding Hall 01.webp";
-import karpakaRaajeshwariy02 from "@/assets/Karpaka Raajeshwariy Wedding Hall 02.webp";
-import karpakaRaajeshwariy03 from "@/assets/Karpaka Raajeshwariy Wedding Hall 03.webp";
-import karpakaRaajeshwariy04 from "@/assets/Karpaka Raajeshwariy Wedding Hall 04.webp";
-import karpakaRaajeshwariy05 from "@/assets/Karpaka Raajeshwariy Wedding Hall 05.webp";
-import karpakaRaajeshwariy06 from "@/assets/Karpaka Raajeshwariy Wedding Hall 06.webp";
-import karpakaRaajeshwariy07 from "@/assets/Karpaka Raajeshwariy Wedding Hall 07.webp";
-import karpakaRaajeshwariy08 from "@/assets/Karpaka Raajeshwariy Wedding Hall 08.webp";
-import karpakaRaajeshwariy09 from "@/assets/Karpaka Raajeshwariy Wedding Hall 09.webp";
-import karpakaRaajeshwariy10 from "@/assets/Karpaka Raajeshwariy Wedding Hall 10.webp";
-
 // Import static images for Chelva Palace
 import chelvaPalace01 from "@/assets/Chelva Palace 01.webp";
 import chelvaPalace02 from "@/assets/Chelva Palace 02.webp";
@@ -80,18 +68,6 @@ const staticGalleryImages: Record<string, { image_url: string; caption: string }
     { image_url: raajeshwariyKondavil07, caption: 'Hall Interior View 7' },
     { image_url: raajeshwariyKondavil08, caption: 'Hall Interior View 8' },
     { image_url: raajeshwariyKondavil09, caption: 'Hall Interior View 9' },
-  ],
-  'b3938423-dfa7-468c-ada1-a8e3791131e0': [ // Karpaka Raajeshwariy Wedding Hall
-    { image_url: karpakaRaajeshwariy01, caption: 'Hall Interior View 1' },
-    { image_url: karpakaRaajeshwariy02, caption: 'Hall Interior View 2' },
-    { image_url: karpakaRaajeshwariy03, caption: 'Hall Interior View 3' },
-    { image_url: karpakaRaajeshwariy04, caption: 'Hall Interior View 4' },
-    { image_url: karpakaRaajeshwariy05, caption: 'Hall Interior View 5' },
-    { image_url: karpakaRaajeshwariy06, caption: 'Hall Interior View 6' },
-    { image_url: karpakaRaajeshwariy07, caption: 'Hall Interior View 7' },
-    { image_url: karpakaRaajeshwariy08, caption: 'Hall Interior View 8' },
-    { image_url: karpakaRaajeshwariy09, caption: 'Hall Interior View 9' },
-    { image_url: karpakaRaajeshwariy10, caption: 'Hall Interior View 10' },
   ],
   '86d57f02-089c-4817-bf33-d403c9093541': [ // Chelva Palace
     { image_url: chelvaPalace01, caption: 'Hall Interior View 1' },

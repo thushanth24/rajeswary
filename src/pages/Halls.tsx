@@ -20,7 +20,7 @@ const faqSchema = {
       "name": "What wedding halls are available at Raajeshwariy Groups in Jaffna?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Raajeshwariy Groups operates 5 premium wedding halls across Jaffna: Chelva Mahal (Kokuvil), Chelva Palace (Poonary Marathadi), Raajeshwariy Wedding Hall Kondavil, Raajeshwariy Wedding Hall Tellipalai, and Karpaka Raajeshwariy (Urumpirai). All halls feature AC, parking, stage, dining, and dedicated bride & groom rooms."
+        "text": "Raajeshwariy Groups operates 4 premium wedding halls across Jaffna: Chelva Mahal (Kokuvil), Chelva Palace (Poonary Marathadi), Raajeshwariy Wedding Hall Kondavil, and Raajeshwariy Wedding Hall Tellipalai. All halls feature AC, parking, stage, dining, and dedicated bride & groom rooms."
       }
     },
     {
@@ -95,7 +95,7 @@ const HallsPage = () => {
           
           {loading ? (
             <div className="grid gap-4 sm:gap-6 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5].map((i) => (
+              {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="space-y-3 sm:space-y-4">
                   <Skeleton className="aspect-[4/3] w-full" />
                   <Skeleton className="h-5 sm:h-6 w-3/4" />
@@ -116,7 +116,7 @@ const HallsPage = () => {
                   className="animate-fade-in-up"
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
-                  <HallCard hall={hall} showAvailability />
+                  <HallCard hall={hall} showAvailability showBooking={false} />
                 </div>
               ))}
             </div>

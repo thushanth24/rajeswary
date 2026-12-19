@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { useHalls } from "@/hooks/useHalls";
+import { useHallSections } from "@/hooks/useHallSections";
 import { menus } from "@/data/services";
 import { menusTamil } from "@/data/menusTamil";
 import { format } from "date-fns";
@@ -53,13 +54,6 @@ import {
 } from "lucide-react";
 
 type BookingStep = 1 | 2 | 3;
-
-interface HallSection {
-  id: string;
-  name: string;
-  capacity_min: number | null;
-  capacity_max: number | null;
-}
 
 interface BookingData {
   // Step 1 - Hall (NEW ORDER)
@@ -176,11 +170,10 @@ const BookingPage = () => {
   // Fetch halls from database
   const { halls, loading: hallsLoading, getHallById } = useHalls();
 
-  // Auto-skip to step 2 if hall is pre-selected
-  const [step, setStep] = useState<BookingStep>(preselectedHall ? 2 : 1);
+  const [step, setStep] = useState<BookingStep>(1);
+  const [directBookingPending, setDirectBookingPending] = useState(!!preselectedHall);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [selectedHallUUID, setSelectedHallUUID] = useState<string | null>(null);
   const [isRevalidating, setIsRevalidating] = useState(false);
   const [bookingReference, setBookingReference] = useState<string | null>(null);
   const [previewMenu, setPreviewMenu] = useState<{ menu: any; variant: "veg" | "nonveg" | "special" } | null>(null);
@@ -211,8 +204,17 @@ const BookingPage = () => {
     message: "",
   });
 
-  // State for hall sections
-  const [hallSections, setHallSections] = useState<HallSection[]>([]);
+  const selectedHall = bookingData.hallId ? getHallById(bookingData.hallId) : undefined;
+  const selectedHallUUID = selectedHall?.id ?? null;
+  const {
+    sections: hallSections,
+    loading: sectionsLoading,
+    error: sectionsError,
+    retry: retrySections,
+  } = useHallSections(selectedHallUUID);
+  const selectedSection = hallSections.find((section) => section.id === bookingData.sectionId);
+  const bookingSectionId = selectedSection?.id ?? null;
+  const sectionSelectionReady = !sectionsLoading && !sectionsError && (hallSections.length < 2 || !!bookingSectionId);
 
   // Fetch blocked dates for the selected hall (for calendar display)
   const { isDateBlocked, getBlockedReason } = useBlockedDates(selectedHallUUID);
@@ -220,7 +222,6 @@ const BookingPage = () => {
   // Get section-aware availability for the selected date
   const selectedDateStr = bookingData.eventDate ? format(bookingData.eventDate, "yyyy-MM-dd") : null;
   const {
-    slotAvailability,
     hasMultipleSections,
     isClosed: isSelectedDateClosed,
     isSlotAvailable,
@@ -229,66 +230,33 @@ const BookingPage = () => {
     bookings,
   } = useSectionAwareAvailability(selectedHallUUID, selectedDateStr);
 
-  // Get the selected hall (can be looked up by slug or id)
-  const selectedHall = bookingData.hallId ? getHallById(bookingData.hallId) : undefined;
-
-  // Set hall UUID from the resolved hall
-  useEffect(() => {
-    if (selectedHall?.id) {
-      setSelectedHallUUID(selectedHall.id);
-    } else {
-      setSelectedHallUUID(null);
-    }
-  }, [selectedHall?.id]);
-
   useEffect(() => {
     if (preselectedHall) {
-      setBookingData((prev) => ({ 
-        ...prev, 
+      setStep(1);
+      setDirectBookingPending(true);
+      setBookingData((prev) => ({
+        ...prev,
         hallId: preselectedHall,
-        sectionId: preselectedSection || prev.sectionId,
+        sectionId: preselectedSection || "",
+        eventDate: undefined,
+        timeSlot: "",
       }));
     }
   }, [preselectedHall, preselectedSection]);
 
-  // Fetch sections when hall changes
   useEffect(() => {
-    const fetchSections = async () => {
-      if (!selectedHallUUID) {
-        setHallSections([]);
-        return;
-      }
+    if (hallsLoading || !bookingData.hallId || selectedHall) return;
 
-      const { data, error } = await supabase
-        .from("hall_sections")
-        .select("id, name, capacity_min, capacity_max")
-        .eq("hall_id", selectedHallUUID)
-        .eq("is_active", true)
-        .order("display_order");
+    setBookingData((prev) => ({ ...prev, hallId: "", sectionId: "", eventDate: undefined, timeSlot: "" }));
+    setStep(1);
+  }, [hallsLoading, bookingData.hallId, selectedHall]);
 
-      if (!error && data) {
-        setHallSections((data as any[]).map(s => ({
-          id: String(s.id),
-          name: String(s.name),
-          capacity_min: s.capacity_min ?? null,
-          capacity_max: s.capacity_max ?? null,
-        })));
-      }
-    };
+  useEffect(() => {
+    if (!directBookingPending || hallsLoading || sectionsLoading) return;
 
-    fetchSections();
-  }, [selectedHallUUID]);
-
-  // Calculate available sections for the selected time slot
-  const availableSectionsForSlot = useMemo(() => {
-    if (!bookingData.timeSlot || !hasMultipleSections || hallSections.length === 0) {
-      return hallSections;
-    }
-
-    return hallSections.filter(section => 
-      isSectionAvailable(bookingData.timeSlot, section.id)
-    );
-  }, [hallSections, bookingData.timeSlot, hasMultipleSections, isSectionAvailable]);
+    setDirectBookingPending(false);
+    if (selectedHall && bookingData.hallId === preselectedHall && sectionSelectionReady) setStep(2);
+  }, [directBookingPending, hallsLoading, sectionsLoading, selectedHall, bookingData.hallId, preselectedHall, sectionSelectionReady]);
 
   const fullDayBookings = bookings.filter(
     (booking) =>
@@ -296,8 +264,8 @@ const BookingPage = () => {
       booking.event_end_time?.slice(0, 5) === timeSlotMap.fullday.end
   );
   const isFullDayBooked = fullDayBookings.some((booking) => !booking.section_id) || (
-    bookingData.sectionId
-      ? fullDayBookings.some((booking) => booking.section_id === bookingData.sectionId)
+    bookingSectionId
+      ? fullDayBookings.some((booking) => booking.section_id === bookingSectionId)
       : hasMultipleSections
         ? hallSections.length === sectionCount && hallSections.every((section) =>
             fullDayBookings.some((booking) => booking.section_id === section.id)
@@ -310,6 +278,9 @@ const BookingPage = () => {
       // Clear date, time slot, and section if hall changes (different halls have different sections)
       if (field === "hallId" && typeof value === "string" && value !== prev.hallId) {
         return { ...prev, hallId: value, eventDate: undefined, timeSlot: "", sectionId: "" };
+      }
+      if (field === "sectionId" && typeof value === "string" && value !== prev.sectionId) {
+        return { ...prev, sectionId: value, timeSlot: "" };
       }
       if (field === "eventType") {
         const nextType = value as string;
@@ -338,7 +309,6 @@ const BookingPage = () => {
   };
 
   // Get selected section details
-  const selectedSection = hallSections.find(s => s.id === bookingData.sectionId);
   const selectedSectionName = selectedSection?.name || null;
   const selectedSectionCapacity = selectedSection 
     ? { min: selectedSection.capacity_min, max: selectedSection.capacity_max }
@@ -354,18 +324,15 @@ const BookingPage = () => {
   };
   
   const canProceed = (): boolean => {
-    const hall = bookingData.hallId ? getHallById(bookingData.hallId) : undefined;
+    if (!selectedHall || !sectionSelectionReady || directBookingPending) return false;
+
     const guests = parseInt(bookingData.guestCount) || 0;
     const effectiveCap = getEffectiveCapacity();
     const overCapacity = effectiveCap.max > 0 && guests > effectiveCap.max;
 
     switch (step) {
       case 1:
-        // Step 1 is now Hall selection - require section if multi-section hall
-        if (hallSections.length > 1 && !bookingData.sectionId) {
-          return false;
-        }
-        return !!bookingData.hallId;
+        return true;
       case 2:
         // Step 2 is now Event details - block if over capacity
         if (overCapacity) return false;
@@ -448,7 +415,7 @@ const BookingPage = () => {
   };
 
   const handleNext = () => {
-    if (step < 3) {
+    if (step < 3 && canProceed()) {
       setStep((prev) => (prev + 1) as BookingStep);
     }
   };
@@ -460,6 +427,8 @@ const BookingPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (!selectedHall || !canProceed()) return;
+
     setIsSubmitting(true);
     
     try {
@@ -587,9 +556,7 @@ const BookingPage = () => {
         return;
       }
 
-      // bookingData.hallId may be a slug when preselected via URL (?hall=slug),
-      // so prefer the UUID resolved from the halls table
-      const hallUUID = selectedHallUUID || bookingData.hallId;
+      const hallUUID = selectedHall.id;
 
       // Real-time date + time slot revalidation - fresh check from database before submitting
       if (bookingData.eventDate && hallUUID) {
@@ -615,13 +582,27 @@ const BookingPage = () => {
           .limit(1);
 
         // Get section count for this hall
-        const { data: sectionsData } = await supabase
+        const { data: sectionsData, error: sectionLookupError } = await supabase
           .from('hall_sections')
           .select('id')
           .eq('hall_id', hallUUID)
           .eq('is_active', true);
 
         setIsRevalidating(false);
+
+        if (sectionLookupError || !sectionsData) throw sectionLookupError ?? new Error('Could not load hall sections');
+
+        if (bookingSectionId ? !sectionsData.some((section) => section.id === bookingSectionId) : sectionsData.length > 1) {
+          setBookingData((prev) => ({ ...prev, sectionId: "", timeSlot: "" }));
+          retrySections();
+          setStep(1);
+          toast({
+            title: "Select a section",
+            description: "The available sections have changed. Please select a section for this hall.",
+            variant: "destructive",
+          });
+          return;
+        }
 
         if (closedDates && closedDates.length > 0) {
           toast({
@@ -659,8 +640,8 @@ const BookingPage = () => {
 
           if (hallHasMultipleSections) {
             // If user selected a section, check if that specific section is still available
-            if (bookingData.sectionId) {
-              const sectionIsBooked = conflictingBookings.some(b => b.section_id === bookingData.sectionId);
+            if (bookingSectionId) {
+              const sectionIsBooked = conflictingBookings.some(b => b.section_id === bookingSectionId);
               if (sectionIsBooked) {
                 toast({
                   title: "Section No Longer Available",
@@ -737,7 +718,7 @@ const BookingPage = () => {
         .from('bookings')
         .insert({
           hall_id: hallUUID,
-          section_id: hasMultipleSections && bookingData.sectionId ? bookingData.sectionId : null,
+          section_id: bookingSectionId,
           event_date: format(bookingData.eventDate, "yyyy-MM-dd"),
           event_start_time: times.start,
           event_end_time: times.end,
@@ -1216,7 +1197,7 @@ const BookingPage = () => {
                     </div>
                   ) : (
                     <RadioGroup
-                      value={bookingData.hallId}
+                      value={selectedHallUUID ?? ""}
                       onValueChange={(value) => updateBookingData("hallId", value)}
                       className="grid gap-3 md:gap-4"
                     >
@@ -1231,7 +1212,7 @@ const BookingPage = () => {
                             htmlFor={hall.id}
                             className={cn(
                               "flex gap-3 md:gap-4 p-3 md:p-4 rounded-lg border cursor-pointer transition-all",
-                              bookingData.hallId === hall.id
+                              selectedHallUUID === hall.id
                                 ? "border-primary bg-primary/5"
                                 : "border-border hover:border-primary/50"
                             )}
@@ -1263,7 +1244,18 @@ const BookingPage = () => {
                           </Label>
 
                           {/* Section Selection - Show directly under this hall when selected */}
-                          {bookingData.hallId === hall.id && hallSections.length > 1 && (
+                          {selectedHallUUID === hall.id && sectionsLoading && (
+                            <p role="status" className="mt-2 text-sm text-muted-foreground">{t("booking.sectionsLoading")}</p>
+                          )}
+                          {selectedHallUUID === hall.id && sectionsError && (
+                            <div className="mt-2 flex items-center gap-2">
+                              <p role="alert" className="text-sm text-destructive">{t("booking.sectionsError")}</p>
+                              <Button type="button" variant="outline" size="sm" onClick={retrySections}>
+                                {t("booking.sectionsRetry")}
+                              </Button>
+                            </div>
+                          )}
+                          {selectedHallUUID === hall.id && hallSections.length > 1 && (
                             <div className="mt-2 ml-4 p-4 bg-muted/30 rounded-lg border border-secondary/30">
                               <Label className="flex items-center gap-2 mb-2">
                                 <Building2 className="h-4 w-4 text-secondary" />
@@ -1273,7 +1265,7 @@ const BookingPage = () => {
                                 This venue has {hallSections.length} sections. Please select which section you'd like to book.
                               </p>
                               <RadioGroup
-                                value={bookingData.sectionId}
+                                value={bookingSectionId ?? ""}
                                 onValueChange={(value) => updateBookingData("sectionId", value)}
                                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"
                               >
@@ -1288,7 +1280,7 @@ const BookingPage = () => {
                                       htmlFor={`section-step1-${section.id}`}
                                       className={cn(
                                         "flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer transition-all text-center gap-1",
-                                        bookingData.sectionId === section.id
+                                        bookingSectionId === section.id
                                           ? "border-primary bg-primary/10 text-primary font-semibold"
                                           : "border-border hover:border-primary/50 bg-card"
                                       )}
@@ -1452,8 +1444,8 @@ const BookingPage = () => {
                         {timeSlots.map((slot) => {
                           // If section is selected, check if that specific section is available
                           // Otherwise fall back to general slot availability
-                          const isSlotAvailableForSection = bookingData.sectionId 
-                            ? isSectionAvailable(slot.id, bookingData.sectionId)
+                          const isSlotAvailableForSection = bookingSectionId
+                            ? isSectionAvailable(slot.id, bookingSectionId)
                             : isSlotAvailable(slot.id);
                           const unavailableLabel = slot.id === "fullday" && !isFullDayBooked
                             ? t("booking.time.unavailable")

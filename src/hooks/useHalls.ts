@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 // Import static images as fallback
-import hallEmeraldGarden from "@/assets/urumpirai.jpeg";
 // Raajeshwariy Kondavil images
 import raajeshwariyKondavilCover from "@/assets/thellipalaicover.jpeg";
 // Raajeshwariy Tellipalai images
@@ -17,7 +16,6 @@ const staticImages: Record<string, string> = {
   'chelva-mahal': chelvaMahalCover,
   'chelva-palace': chelvaPalaceCover,
   'raajeshwariy-kondavil': raajeshwariyTellipalaiCover,
-  'karpaka-raajeshwariy-urumpirai': hallEmeraldGarden,
   'raajeshwariy-tellipalai': raajeshwariyKondavilCover,
 };
 
@@ -26,7 +24,6 @@ export const hallContactNumbers: Record<string, { primary: string; landline?: st
   'chelva-mahal': { primary: '0212 219 779' },
   'chelva-palace': { primary: '+94 77 600 2995', landline: '+94 21 222 8123' },
   'raajeshwariy-kondavil': { primary: '0770228820' },
-  'karpaka-raajeshwariy-urumpirai': { primary: '+94 21 555 6789' },
   'raajeshwariy-tellipalai': { primary: '0212 223 999' },
 };
 
@@ -35,7 +32,6 @@ export const hallAddresses: Record<string, { street: string; area: string; city:
   'chelva-mahal': { street: 'No 1229, KKS Road', area: 'Poonary Marathadi', city: 'Jaffna' },
   'chelva-palace': { street: '10,12 Poonary Lane', area: 'Kokuvil', city: 'Jaffna' },
   'raajeshwariy-kondavil': { street: '132, Palali Road', area: 'Kondavil', city: 'Jaffna' },
-  'karpaka-raajeshwariy-urumpirai': { street: 'No. 69, Palali Road', area: 'Urumpirai', city: 'Jaffna' },
   'raajeshwariy-tellipalai': { street: 'No 573, K.K.S Road', area: 'Tellipalai', city: 'Jaffna' },
 };
 
@@ -85,6 +81,17 @@ interface DBHall {
   is_active: boolean;
 }
 
+const retiredHallSlugs = new Set([
+  'karpaka-raajeshwariy-urumpirai',
+  'karpaka-raajeshwariygroups',
+  'urumpirai',
+  'emerald-garden',
+]);
+
+function isRetiredHall({ id, slug }: DBHall) {
+  return id === 'b3938423-dfa7-468c-ada1-a8e3791131e0' || retiredHallSlugs.has(slug);
+}
+
 function mapDBHallToHall(dbHall: DBHall): Hall {
   return {
     id: dbHall.id, // Use actual UUID from database
@@ -119,7 +126,6 @@ const hallDisplayOrder: string[] = [
   'raajeshwariy-tellipalai',
   'chelva-mahal',
   'chelva-palace',
-  'karpaka-raajeshwariy-urumpirai',
 ];
 
 function sortHallsByDisplayOrder(halls: Hall[]): Hall[] {
@@ -148,7 +154,7 @@ export function useHalls() {
 
         if (error) throw error;
 
-        const mappedHalls = (data as DBHall[]).map(mapDBHallToHall);
+        const mappedHalls = (data as DBHall[]).filter((hall) => !isRetiredHall(hall)).map(mapDBHallToHall);
         const sortedHalls = sortHallsByDisplayOrder(mappedHalls);
         setHalls(sortedHalls);
       } catch (err) {
@@ -196,9 +202,10 @@ export function useHall(slug: string | undefined) {
 
         if (error) throw error;
 
-        if (data) {
-          setHall(mapDBHallToHall(data as DBHall));
+        if (data && !isRetiredHall(data)) {
+          setHall(mapDBHallToHall(data));
         } else {
+          setHall(null);
           setError('Hall not found');
         }
       } catch (err) {

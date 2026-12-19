@@ -394,7 +394,7 @@ const AboutPage = () => {
           <div className="grid gap-8 md:grid-cols-4 text-center">
             {[
               { value: "15+", label: t("about.stats.years") },
-              { value: "5", label: t("about.stats.mandapams") },
+              { value: "4", label: t("about.stats.mandapams") },
               { value: "500+", label: t("about.stats.unions") },
               { value: "100%", label: t("about.stats.satisfaction") },
             ].map((stat) => (

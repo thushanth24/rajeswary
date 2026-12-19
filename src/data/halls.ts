@@ -2,7 +2,6 @@ import kondavilCover from "@/assets/thellipalaicover.jpeg";
 import tellipalaiCover from "@/assets/kondavilcover.jpg";
 import chelvaMahalCover from "@/assets/chelvamahalcover.jpeg";
 import chelvaPalaceCover from "@/assets/palacecover.jpeg";
-import urumpiraiCover from "@/assets/Karpaka Raajeshwariy Wedding Hall 01.webp";
 
 export interface Hall {
   id: string;
@@ -93,28 +92,6 @@ export const halls: Hall[] = [
     },
     eventTypes: ["Wedding", "Engagement", "Anniversary", "Cocktail Party"],
     priceRange: "₹1,00,000 - ₹2,00,000",
-  },
-  {
-    id: "karpaka-raajeshwariy-urumpirai",
-    name: "Karpaka Raajeshwariy Wedding Hall Urumpirai",
-    slug: "karpaka-raajeshwariy-urumpirai",
-    image: urumpiraiCover,
-    capacity: { min: 250, max: 600 },
-    description: "A modern masterpiece featuring contemporary design elements, floor-to-ceiling windows, and state-of-the-art amenities. Karpaka Raajeshwariy Wedding Hall brings natural light and elegance together beautifully.",
-    shortDescription: "Modern venue with natural lighting and contemporary design.",
-    features: ["Floor-to-Ceiling Windows", "Modern Design", "Premium AV System", "Rooftop Access"],
-    facilities: {
-      ac: true,
-      parking: true,
-      dining: true,
-      stage: true,
-      powerBackup: true,
-      brideRoom: true,
-      groomRoom: true,
-      washrooms: 6,
-    },
-    eventTypes: ["Wedding", "Reception", "Conference", "Exhibition"],
-    priceRange: "₹2,00,000 - ₹4,00,000",
   },
   {
     id: "raajeshwariy-tellipalai",

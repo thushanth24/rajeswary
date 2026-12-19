@@ -77,11 +77,21 @@ describe("public pages render without crashing", () => {
     await waitFor(() => expect(container.firstChild).not.toBeNull());
   });
 
-  it("Halls listing renders and shows halls from the DB", async () => {
+  it("Halls listing shows hall details links without direct booking links", async () => {
+    setTableData({ halls: [dbHall, {
+      ...dbHall,
+      id: "retired-hall-id",
+      slug: "karpaka-raajeshwariy-urumpirai",
+      name: "Karpaka Raajeshwariy",
+    }] });
+
     renderWithProviders(<Halls />);
-    await waitFor(() =>
-      expect(screen.getAllByText(/Chelva Mahal/i).length).toBeGreaterThan(0)
+    expect(await screen.findByRole("link", { name: "View Details" })).toHaveAttribute(
+      "href",
+      "/halls/chelva-mahal",
     );
+    expect(screen.queryByRole("heading", { name: "Karpaka Raajeshwariy" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^(?:🪷\s*)?Book$/i })).not.toBeInTheDocument();
   });
 
   it("HallDetail renders a hall by slug", async () => {

@@ -8,15 +8,15 @@
   "pages": {
     "/": {
       "title": "Raajeshwariy Groups | Wedding Halls & Mandapams in Jaffna",
-      "description": "Premium wedding halls and mandapams across Jaffna — Kondavil, Tellipalai, Kokuvil, Urumpirai and Chunnakam. Check availability and book your wedding, reception or ceremony online.",
+      "description": "Premium wedding halls and mandapams across Jaffna — Kondavil, Tellipalai, Kokuvil and Chunnakam. Check availability and book your wedding, reception or ceremony online.",
       "titleTa": "ராஜேஸ்வரி குழுமம் | யாழ்ப்பாணத்தில் திருமண மண்டபங்கள்",
-      "descriptionTa": "யாழ்ப்பாணத்தில் கொண்டாவில், தெல்லிப்பழை, கொக்குவில், உரும்பிராய், சுன்னாகம் பகுதிகளில் தரமான திருமண மண்டபங்கள். இன்றே உங்கள் திருமண மண்டபத்தை முன்பதிவு செய்யுங்கள்."
+      "descriptionTa": "யாழ்ப்பாணத்தில் கொண்டாவில், தெல்லிப்பழை, கொக்குவில், சுன்னாகம் பகுதிகளில் தரமான திருமண மண்டபங்கள். இன்றே உங்கள் திருமண மண்டபத்தை முன்பதிவு செய்யுங்கள்."
     },
     "/halls": {
-      "title": "Wedding Halls in Jaffna | 5 Premium Mandapams | Raajeshwariy Groups",
-      "description": "Browse all five Raajeshwariy wedding halls in Jaffna — AC halls, parking, dining and stage facilities in Kondavil, Tellipalai, Kokuvil, Urumpirai and near Chunnakam.",
+      "title": "Wedding Halls in Jaffna | 4 Premium Mandapams | Raajeshwariy Groups",
+      "description": "Browse all four Raajeshwariy wedding halls in Jaffna — AC halls, parking, dining and stage facilities in Kondavil, Tellipalai, Kokuvil and near Chunnakam.",
       "titleTa": "யாழ்ப்பாண திருமண மண்டபங்கள் | ராஜேஸ்வரி குழுமம்",
-      "descriptionTa": "யாழ்ப்பாணத்தில் உள்ள ஐந்து ராஜேஸ்வரி திருமண மண்டபங்களைப் பாருங்கள் — குளிரூட்டப்பட்ட மண்டபங்கள், வாகன தரிப்பிடம், சாப்பாட்டு மண்டபம் மற்றும் மேடை வசதிகள்."
+      "descriptionTa": "யாழ்ப்பாணத்தில் உள்ள நான்கு ராஜேஸ்வரி திருமண மண்டபங்களைப் பாருங்கள் — குளிரூட்டப்பட்ட மண்டபங்கள், வாகன தரிப்பிடம், சாப்பாட்டு மண்டபம் மற்றும் மேடை வசதிகள்."
     },
     "/services": {
       "title": "Wedding Services in Jaffna | Decoration, Catering, Photography | Raajeshwariy Groups",
@@ -32,15 +32,15 @@
     },
     "/about": {
       "title": "About Raajeshwariy Groups | 15+ Years of Weddings in Jaffna",
-      "description": "Jaffna's leading wedding venue company with 15+ years of experience, five premium halls and hundreds of celebrations. Also written as Rajeswary, Raajeswary or Rajeshwari.",
+      "description": "Jaffna's leading wedding venue company with 15+ years of experience, four premium halls and hundreds of celebrations. Also written as Rajeswary, Raajeswary or Rajeshwari.",
       "titleTa": "ராஜேஸ்வரி குழுமம் பற்றி | 15+ ஆண்டுகால அனுபவம்",
-      "descriptionTa": "15+ ஆண்டுகால அனுபவமும் ஐந்து தரமான மண்டபங்களும் கொண்ட யாழ்ப்பாணத்தின் முன்னணி திருமண மண்டப நிறுவனம்."
+      "descriptionTa": "15+ ஆண்டுகால அனுபவமும் நான்கு தரமான மண்டபங்களும் கொண்ட யாழ்ப்பாணத்தின் முன்னணி திருமண மண்டப நிறுவனம்."
     },
     "/contact": {
       "title": "Contact Raajeshwariy Groups | Wedding Hall Enquiries in Jaffna",
-      "description": "Phone numbers, addresses and locations for all five Raajeshwariy wedding halls in Jaffna. Call or message us to arrange a site visit.",
+      "description": "Phone numbers, addresses and locations for all four Raajeshwariy wedding halls in Jaffna. Call or message us to arrange a site visit.",
       "titleTa": "தொடர்பு கொள்ளுங்கள் | ராஜேஸ்வரி திருமண மண்டபங்கள் யாழ்ப்பாணம்",
-      "descriptionTa": "யாழ்ப்பாணத்தில் உள்ள ஐந்து ராஜேஸ்வரி திருமண மண்டபங்களின் தொலைபேசி எண்கள் மற்றும் முகவரிகள்."
+      "descriptionTa": "யாழ்ப்பாணத்தில் உள்ள நான்கு ராஜேஸ்வரி திருமண மண்டபங்களின் தொலைபேசி எண்கள் மற்றும் முகவரிகள்."
     },
     "/booking": {
       "title": "Book a Wedding Hall in Jaffna | Raajeshwariy Groups",
@@ -56,7 +56,7 @@
     },
     "/gallery": {
       "title": "Wedding Photo Gallery | Raajeshwariy Halls in Jaffna",
-      "description": "Photos from real weddings and events at Raajeshwariy venues in Jaffna — Chelva Mahal, Chelva Palace, Karpaka Raajeshwariy and more.",
+      "description": "Photos from real weddings and events at Raajeshwariy venues in Jaffna — Chelva Mahal, Chelva Palace, Kondavil and Tellipalai.",
       "titleTa": "திருமண புகைப்பட தொகுப்பு | ராஜேஸ்வரி மண்டபங்கள்",
       "descriptionTa": "யாழ்ப்பாணத்தில் உள்ள ராஜேஸ்வரி மண்டபங்களில் நடைபெற்ற திருமணங்கள் மற்றும் நிகழ்வுகளின் புகைப்படங்கள்."
     },
@@ -123,17 +123,6 @@
       "phone": "+94212219779",
       "lat": 9.715,
       "lng": 80.01
-    },
-    "karpaka-raajeshwariy-urumpirai": {
-      "name": "Karpaka Raajeshwariy Wedding Hall",
-      "nameTa": "கற்பக ராஜேஸ்வரி திருமண மண்டபம்",
-      "alternateName": "Karpaka Rajeswary Hall Urumpirai",
-      "area": "Urumpirai",
-      "areaTa": "உரும்பிராய்",
-      "street": "No. 69, Palali Road, Urumpirai",
-      "phone": "+94212054600",
-      "lat": 9.72,
-      "lng": 80.025
     }
   },
   "areas": {
@@ -227,37 +216,6 @@
           "a": "Call +94 77 600 2995 or use our booking page to check available dates online.",
           "qTa": "செல்வா மஹால் பற்றி எப்படி விசாரிப்பது?",
           "aTa": "+94 77 600 2995 என்ற எண்ணை அழையுங்கள் அல்லது முன்பதிவு பக்கத்தில் காலி நாட்களைப் பாருங்கள்."
-        }
-      ]
-    },
-    "urumpirai": {
-      "name": "Urumpirai",
-      "nameTa": "உரும்பிராய்",
-      "hallSlugs": ["karpaka-raajeshwariy-urumpirai"],
-      "title": "Wedding Halls in Urumpirai, Jaffna | Karpaka Raajeshwariy | Raajeshwariy Groups",
-      "description": "Karpaka Raajeshwariy Wedding Hall on Palali Road, Urumpirai offers a beautiful venue with modern facilities for weddings and receptions. Book your date online.",
-      "titleTa": "உரும்பிராய் திருமண மண்டபம் | கற்பக ராஜேஸ்வரி",
-      "descriptionTa": "உரும்பிராய் பலாலி வீதியில் அமைந்த கற்பக ராஜேஸ்வரி திருமண மண்டபம் — நவீன வசதிகளுடன் கூடிய அழகிய மண்டபம்.",
-      "intro": "Urumpirai is a growing residential area on the Palali Road between Kondavil and Kopay. Karpaka Raajeshwariy Wedding Hall serves families across Urumpirai, Kopay, Neervely and the surrounding villages with a beautiful hall, modern facilities and easy main-road access.",
-      "introTa": "உரும்பிராய் கொண்டாவிலுக்கும் கோப்பாய்க்கும் இடையில் பலாலி வீதியில் அமைந்த வளர்ந்து வரும் குடியிருப்புப் பகுதி. கற்பக ராஜேஸ்வரி திருமண மண்டபம் உரும்பிராய், கோப்பாய், நீர்வேலி மற்றும் சுற்றுப்புற கிராம குடும்பங்களுக்கு சேவை செய்கிறது.",
-      "faqs": [
-        {
-          "q": "Where is Karpaka Raajeshwariy Wedding Hall located?",
-          "a": "At No. 69, Palali Road, Urumpirai — on the main road between Kondavil and Kopay, with easy access for guests.",
-          "qTa": "கற்பக ராஜேஸ்வரி மண்டபம் எங்கே உள்ளது?",
-          "aTa": "இல. 69, பலாலி வீதி, உரும்பிராய் — கொண்டாவிலுக்கும் கோப்பாய்க்கும் இடையிலான பிரதான வீதியில்."
-        },
-        {
-          "q": "What events can be held at the Urumpirai hall?",
-          "a": "Weddings, receptions, puberty ceremonies, engagements and other family functions.",
-          "qTa": "உரும்பிராய் மண்டபத்தில் என்ன நிகழ்வுகள் நடத்தலாம்?",
-          "aTa": "திருமணங்கள், வரவேற்பு நிகழ்வுகள், சமத்திய வீடு, நிச்சயதார்த்தம் மற்றும் ஏனைய குடும்ப நிகழ்வுகள்."
-        },
-        {
-          "q": "How do I book the Urumpirai wedding hall?",
-          "a": "Check availability on our booking page or call +94 21 205 4600 to arrange a visit.",
-          "qTa": "உரும்பிராய் மண்டபத்தை எப்படி முன்பதிவு செய்வது?",
-          "aTa": "முன்பதிவு பக்கத்தில் காலி நாட்களைப் பாருங்கள் அல்லது +94 21 205 4600 ஐ அழையுங்கள்."
         }
       ]
     },

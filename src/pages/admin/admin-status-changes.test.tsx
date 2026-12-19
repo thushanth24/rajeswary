@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, onTestFinished, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -11,6 +11,7 @@ import {
   resetSupabaseMock,
   setTableData,
   signInAs,
+  supabaseMock,
   writeLog,
   fakeUser,
 } from "@/test/supabase-mock";
@@ -102,6 +103,40 @@ describe("hall booking status changes (BookingsManagement as hall_manager)", () 
       booking_inventory: [],
       hall_closed_dates: [],
     });
+  });
+
+  it("sorts the manager's bookings by event date and returns to page one", async () => {
+    setTableData({
+      bookings: Array.from({ length: 11 }, (_, index) => ({ ...hallBooking("new"), id: `booking-${index}` })),
+    });
+    const queryBuilder = Object.getPrototypeOf(supabaseMock.from("bookings"));
+    const order = vi.spyOn(queryBuilder, "order");
+    const range = vi.spyOn(queryBuilder, "range");
+    onTestFinished(() => {
+      order.mockRestore();
+      range.mockRestore();
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(<BookingsManagement />, { route: "/admin/bookings", path: "/admin/bookings" });
+
+    await screen.findByRole("combobox", { name: "Sort bookings" });
+    expect(order).toHaveBeenCalledWith("created_at", { ascending: false });
+    await settle(325);
+
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Showing 11 to 11 of 11")).toBeInTheDocument();
+    range.mockClear();
+
+    await user.click(screen.getByRole("combobox", { name: "Sort bookings" }));
+    await user.click(screen.getByRole("option", { name: "Event Date (Earliest First)" }));
+    expect(await screen.findByText("Showing 1 to 10 of 11")).toBeInTheDocument();
+    expect(order).toHaveBeenCalledWith("event_date", { ascending: true });
+    expect(range).toHaveBeenLastCalledWith(0, 9);
+
+    await user.click(screen.getByRole("combobox", { name: "Sort bookings" }));
+    await user.click(screen.getByRole("option", { name: "Event Date (Latest First)" }));
+    await waitFor(() => expect(order).toHaveBeenCalledWith("event_date", { ascending: false }));
   });
 
   it("acknowledges a new booking", async () => {

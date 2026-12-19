@@ -1,13 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
-export interface HallSection {
-  id: string;
-  hall_id: string;
-  name: string;
-  display_order: number;
-  is_active: boolean;
-}
+export type HallSection = Tables<"hall_sections">;
+const emptySections: HallSection[] = [];
 
 interface SectionBooking {
   date: string;
@@ -15,17 +11,20 @@ interface SectionBooking {
 }
 
 export function useHallSections(hallId: string | null) {
-  const [sections, setSections] = useState<HallSection[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{
+    hallId: string;
+    attempt: number;
+    sections: HallSection[];
+    error: boolean;
+  } | null>(null);
 
   useEffect(() => {
-    const fetchSections = async () => {
-      if (!hallId) {
-        setSections([]);
-        return;
-      }
+    setResult(null);
+    if (!hallId) return;
 
-      setLoading(true);
+    let cancelled = false;
+    const fetchSections = async () => {
       const { data, error } = await supabase
         .from("hall_sections")
         .select("*")
@@ -33,18 +32,27 @@ export function useHallSections(hallId: string | null) {
         .eq("is_active", true)
         .order("display_order");
 
-      if (!error && data) {
-        setSections(data);
+      if (!cancelled) {
+        setResult({ hallId, attempt, sections: data ?? emptySections, error: !!error });
       }
-      setLoading(false);
     };
 
     fetchSections();
-  }, [hallId]);
+    return () => { cancelled = true; };
+  }, [hallId, attempt]);
 
+  const current = result?.hallId === hallId && result.attempt === attempt ? result : null;
+  const sections = current?.sections ?? emptySections;
+  const loading = !!hallId && !current;
   const hasMultipleSections = sections.length > 1;
 
-  return { sections, loading, hasMultipleSections };
+  return {
+    sections,
+    loading,
+    hasMultipleSections,
+    error: current?.error ?? false,
+    retry: () => setAttempt((value) => value + 1),
+  };
 }
 
 // Hook to check section availability for a specific date

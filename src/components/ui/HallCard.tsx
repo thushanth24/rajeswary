@@ -11,9 +11,10 @@ interface HallCardProps {
   hall: Hall;
   featured?: boolean;
   showAvailability?: boolean;
+  showBooking?: boolean;
 }
 
-export function HallCard({ hall, featured = false, showAvailability = false }: HallCardProps) {
+export function HallCard({ hall, featured = false, showAvailability = false, showBooking = true }: HallCardProps) {
   const { t } = useLanguage();
   return (
     <Card className="group overflow-hidden border-2 border-border hover:border-primary/40 hover:shadow-traditional transition-all duration-300 bg-card">
@@ -81,11 +82,13 @@ export function HallCard({ hall, featured = false, showAvailability = false }: H
         <Button variant="outline" asChild className="flex-1 border-primary/30 hover:border-primary hover:bg-primary/5 text-xs sm:text-sm px-2 sm:px-4">
           <Link to={`/halls/${hall.slug}`}>{t("halls.viewDetails")}</Link>
         </Button>
-        <Button asChild className="flex-1 bg-primary hover:bg-primary/90 text-xs sm:text-sm px-2 sm:px-4">
-          <Link to={`/booking?hall=${hall.id}`}>
-            <span className="mr-1 hidden sm:inline">🪷</span> {t("halls.book")}
-          </Link>
-        </Button>
+        {showBooking && (
+          <Button asChild className="flex-1 bg-primary hover:bg-primary/90 text-xs sm:text-sm px-2 sm:px-4">
+            <Link to={`/booking?hall=${hall.id}`}>
+              <span className="mr-1 hidden sm:inline">🪷</span> {t("halls.book")}
+            </Link>
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

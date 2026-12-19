@@ -18,8 +18,6 @@ const routes = [
   { path: "/halls/raajeshwariygroups-tellipalai", changefreq: "weekly", priority: "0.8" },
   { path: "/halls/chelva-palace", changefreq: "weekly", priority: "0.8" },
   { path: "/halls/chelva-mahal", changefreq: "weekly", priority: "0.8" },
-  { path: "/halls/karpaka-raajeshwariygroups", changefreq: "weekly", priority: "0.8" },
-  { path: "/halls/urumpirai", changefreq: "weekly", priority: "0.8" },
 ];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

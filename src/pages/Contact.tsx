@@ -151,18 +151,6 @@ const ContactPage = () => {
     },
     {
       icon: MapPin,
-      title: "Karpaka Raajeshwariy Hall Urumpirai",
-      content: (
-        <div className="text-muted-foreground space-y-1">
-          <p>No. 69, Palali Road, Urumpirai</p>
-          <div>
-            <CopyableText text="0212054600" />
-          </div>
-        </div>
-      ),
-    },
-    {
-      icon: MapPin,
       title: "Chelva Mahal",
       content: (
         <div className="text-muted-foreground space-y-1">

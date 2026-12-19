@@ -133,7 +133,7 @@ export function HeroSection() {
           {/* Stats with staggered animation */}
           <div className="mt-12 flex justify-center gap-8 md:gap-12">
             {[
-              { value: "5", label: t("hero.stats.halls") },
+              { value: "4", label: t("hero.stats.halls") },
               { value: "800+", label: t("hero.stats.guests") },
               { value: "15+", label: t("hero.stats.legacy") },
             ].map((stat, index) => (
