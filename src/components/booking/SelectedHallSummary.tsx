@@ -2,6 +2,7 @@ import { Users, Building2, CalendarIcon, Clock, X, Layers } from "lucide-react";
 import { format } from "date-fns";
 import type { Hall } from "@/hooks/useHalls";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SelectedHallSummaryProps {
   hall: Hall;
@@ -14,12 +15,6 @@ interface SelectedHallSummaryProps {
   sectionCapacity?: { min: number | null; max: number | null };
 }
 
-const timeSlotLabels: Record<string, string> = {
-  morning: "Morning (8 AM - 4 PM)",
-  evening: "Evening (5 PM - 12 AM)",
-  fullday: "Full Day",
-};
-
 export function SelectedHallSummary({
   hall,
   eventDate,
@@ -30,6 +25,7 @@ export function SelectedHallSummary({
   sectionName,
   sectionCapacity,
 }: SelectedHallSummaryProps) {
+  const { t } = useLanguage();
   // Use section capacity if available, otherwise hall capacity
   const effectiveCapacity = sectionCapacity?.max 
     ? { min: sectionCapacity.min || hall.capacity.min, max: sectionCapacity.max }
@@ -89,7 +85,7 @@ export function SelectedHallSummary({
             {timeSlot && (
               <div className="flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                <span>{timeSlotLabels[timeSlot] || timeSlot}</span>
+                <span>{t(`booking.time.${timeSlot}`)}</span>
               </div>
             )}
           </div>

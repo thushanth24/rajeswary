@@ -29,6 +29,7 @@ import { useSectionAwareAvailability } from "@/hooks/useSectionAwareAvailability
 import { SelectedHallSummary } from "@/components/booking/SelectedHallSummary";
 import { MenuQuickViewModal } from "@/components/menu/MenuQuickViewModal";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { hallBookingTimeSlots } from "@/lib/hallBookingTimeSlots";
 import {
   CalendarIcon,
   Check,
@@ -91,17 +92,12 @@ const getEventTypes = (t: (key: string) => string) => [
   { id: "other", label: t("booking.event.other") },
 ];
 
-const getTimeSlots = (t: (key: string) => string) => [
-  { id: "morning", label: t("booking.time.morning") },
-  { id: "evening", label: t("booking.time.evening") },
-  { id: "fullday", label: t("booking.time.fullday") },
-];
+const getTimeSlots = (t: (key: string) => string) =>
+  hallBookingTimeSlots.map(({ id }) => ({ id, label: t(`booking.time.${id}`) }));
 
-const timeSlotMap: Record<string, { start: string; end: string }> = {
-  morning: { start: "09:00", end: "14:00" },
-  evening: { start: "14:00", end: "18:00" },
-  fullday: { start: "09:00", end: "18:00" },
-};
+const timeSlotMap: Record<string, { start: string; end: string }> = Object.fromEntries(
+  hallBookingTimeSlots.map(({ id, start, end }) => [id, { start, end }]),
+);
 
 const BOOKING_REF_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MIN_ADVANCE_AMOUNT = 5000;

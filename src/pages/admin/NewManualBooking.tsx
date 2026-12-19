@@ -15,12 +15,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Calendar, Plus, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { hallBookingTimeSlots as timeSlots } from '@/lib/hallBookingTimeSlots';
 import { useSectionAwareAvailability } from '@/hooks/useSectionAwareAvailability';
-const timeSlots = [
-  { id: 'morning', label: 'Morning (09:00 - 14:00)', start: '09:00', end: '14:00' },
-  { id: 'evening', label: 'Evening (14:00 - 18:00)', start: '14:00', end: '18:00' },
-  { id: 'fullday', label: 'Full Day (09:00 - 18:00)', start: '09:00', end: '18:00' },
-];
 
 const bookingSchema = z.object({
   customer_name: z.string().min(2, 'Name must be at least 2 characters'),

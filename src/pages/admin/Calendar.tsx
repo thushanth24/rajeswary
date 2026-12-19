@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X, Lock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { findHallBookingTimeSlot } from "@/lib/hallBookingTimeSlots";
 
 interface Booking {
   id: string;
@@ -716,8 +717,7 @@ const AdminCalendar = () => {
                           <div>
                             <span className="text-muted-foreground">Time:</span>
                             <span className="ml-2">
-                              {booking.event_start_time}
-                              {booking.event_end_time && ` - ${booking.event_end_time}`}
+                              {findHallBookingTimeSlot(booking.event_start_time, booking.event_end_time)?.label ?? 'Custom slot'}
                             </span>
                           </div>
                         )}

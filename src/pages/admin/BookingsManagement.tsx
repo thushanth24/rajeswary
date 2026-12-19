@@ -17,6 +17,7 @@ import { Calendar, CheckCircle, XCircle, Clock, Eye, AlertTriangle, Search, Down
 import { format, differenceInHours, isPast, startOfDay } from 'date-fns';
 import { menus } from '@/data/services';
 import { cn } from '@/lib/utils';
+import { findHallBookingTimeSlot, hallBookingTimeSlots as timeSlots } from '@/lib/hallBookingTimeSlots';
 
 interface Booking {
   id: string;
@@ -86,12 +87,6 @@ const eventTypeOptions = [
   'Anthiyetti',
   'Pre-Wedding',
   'Other',
-];
-
-const timeSlots = [
-  { id: 'morning', label: 'Morning (09:00 - 14:00)', start: '09:00', end: '14:00' },
-  { id: 'evening', label: 'Evening (14:00 - 18:00)', start: '14:00', end: '18:00' },
-  { id: 'fullday', label: 'Full Day (09:00 - 18:00)', start: '09:00', end: '18:00' },
 ];
 
 const menuSections = [
@@ -623,8 +618,6 @@ const BookingsManagement = () => {
   };
 
   const openDetail = (booking: Booking) => {
-    const normalizedStart = booking.event_start_time ? booking.event_start_time.substring(0, 5) : '';
-    const normalizedEnd = booking.event_end_time ? booking.event_end_time.substring(0, 5) : '';
     const parsedRequests = parseSpecialRequests(booking.special_requests);
 
     setSelectedBooking(booking);
@@ -639,9 +632,10 @@ const BookingsManagement = () => {
       section_id: booking.section_id || '',
       event_type: booking.event_type,
       event_date: booking.event_date,
-      time_slot: getTimeSlotFromTimes(booking.event_start_time, booking.event_end_time),
-      event_start_time: normalizedStart,
-      event_end_time: normalizedEnd,
+      time_slot: findHallBookingTimeSlot(booking.event_start_time, booking.event_end_time)?.id
+        ?? (booking.event_start_time && booking.event_end_time ? 'custom' : ''),
+      event_start_time: booking.event_start_time ?? '',
+      event_end_time: booking.event_end_time ?? '',
       status: booking.status,
       reference_number: booking.reference_number || '',
       expected_guests: booking.expected_guests?.toString() || '',
@@ -688,16 +682,6 @@ const BookingsManagement = () => {
     if (variantId === 'nonveg') return `${sectionId}NonVeg`;
     if (variantId === 'special') return `${sectionId}Special`;
     return '';
-  };
-
-  const getTimeSlotFromTimes = (start?: string | null, end?: string | null) => {
-    if (!start || !end) return '';
-    const normalizedStart = start.substring(0, 5);
-    const normalizedEnd = end.substring(0, 5);
-    const match = timeSlots.find(
-      (slot) => slot.start === normalizedStart && slot.end === normalizedEnd
-    );
-    return match?.id || 'custom';
   };
 
   const parseSpecialRequests = (specialRequests: string | null) => {
@@ -850,7 +834,7 @@ const BookingsManagement = () => {
     const newEnd = selectedSlot?.end || editValues.event_end_time.trim() || null;
 
     if (!newStart || !newEnd) {
-      return 'Please select a time slot or provide custom start/end times.';
+      return 'Please select a time slot.';
     }
 
     const startMinutes = toMinutes(newStart);
@@ -1513,7 +1497,7 @@ const BookingsManagement = () => {
                           }));
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Time Slot">
                           <SelectValue placeholder="Select time slot" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1522,13 +1506,15 @@ const BookingsManagement = () => {
                               {slot.label}
                             </SelectItem>
                           ))}
-                          <SelectItem value="custom">Custom</SelectItem>
+                          {editValues.time_slot === 'custom' && (
+                            <SelectItem value="custom" disabled>Existing custom slot</SelectItem>
+                          )}
                         </SelectContent>
                       </Select>
                     ) : (
                       <p className="font-medium">
                         {selectedBooking.event_start_time && selectedBooking.event_end_time
-                          ? `${selectedBooking.event_start_time} - ${selectedBooking.event_end_time}`
+                          ? findHallBookingTimeSlot(selectedBooking.event_start_time, selectedBooking.event_end_time)?.label ?? 'Custom slot'
                           : 'N/A'}
                       </p>
                     )}
@@ -1620,27 +1606,6 @@ const BookingsManagement = () => {
                     )}
                   </div>
                 </div>
-
-                {isEditing && editValues.time_slot === 'custom' && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Custom Start Time</p>
-                      <Input
-                        type="time"
-                        value={editValues.event_start_time}
-                        onChange={(e) => setEditValues((prev) => ({ ...prev, event_start_time: e.target.value }))}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Custom End Time</p>
-                      <Input
-                        type="time"
-                        value={editValues.event_end_time}
-                        onChange={(e) => setEditValues((prev) => ({ ...prev, event_end_time: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-                )}
 
                 {isEditing && (editConflictMessage || isCheckingAvailability) && (
                   <div className="flex items-center gap-2 p-3 rounded-lg border text-sm">

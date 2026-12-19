@@ -196,6 +196,25 @@ describe("hall booking status changes (BookingsManagement as hall_manager)", () 
     });
   });
 
+  it("shows only the three named slots when editing a standard hall booking", async () => {
+    setTableData({ bookings: [hallBooking("acknowledged")] });
+    const user = userEvent.setup();
+    renderWithProviders(<BookingsManagement />, { route: "/admin/bookings", path: "/admin/bookings" });
+
+    await screen.findByText("Priya Kumar");
+    await settle(325);
+    const row = screen.getByText("Priya Kumar").closest("tr")!;
+    await user.click(within(row).getAllByRole("button")[0]);
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Morning")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Edit Details" }));
+    await user.click(within(dialog).getByRole("combobox", { name: "Time Slot" }));
+
+    const slots = await screen.findAllByRole("option");
+    expect(slots.map((slot) => slot.textContent?.trim())).toEqual(["Morning", "Evening", "Full Day"]);
+  });
+
   it("cancels a booking with a reason and releases its inventory", async () => {
     setTableData({ bookings: [hallBooking("confirmed")] });
     const user = userEvent.setup();

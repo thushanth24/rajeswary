@@ -178,11 +178,11 @@ describe("Booking page — slot availability", () => {
     await pickFutureDate(user, 15);
     await user.click(screen.getByRole("combobox"));
 
-    const fullDay = await screen.findByRole("option", { name: /full day.*unavailable/i });
+    const fullDay = await screen.findByRole("option", { name: /^Full Day\s*Unavailable$/i });
     expect(fullDay).toHaveAttribute("data-disabled");
     expect(fullDay).toHaveClass("line-through");
-    expect(screen.getByRole("option", { name: /morning.*booked/i })).toHaveAttribute("data-disabled");
-    expect(screen.getByRole("option", { name: /evening.*available/i })).not.toHaveAttribute("data-disabled");
+    expect(screen.getByRole("option", { name: /^Morning\s*Booked$/i })).toHaveAttribute("data-disabled");
+    expect(screen.getByRole("option", { name: /^Evening\s*✓\s*Available$/i })).not.toHaveAttribute("data-disabled");
   });
 });
 
