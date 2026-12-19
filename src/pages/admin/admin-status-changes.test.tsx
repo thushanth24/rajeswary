@@ -215,6 +215,33 @@ describe("hall booking status changes (BookingsManagement as hall_manager)", () 
     expect(slots.map((slot) => slot.textContent?.trim())).toEqual(["Morning", "Evening", "Full Day"]);
   });
 
+  it("lets a manager edit an assigned booking directly from the list", async () => {
+    setTableData({
+      bookings: [{ ...hallBooking("confirmed"), event_start_time: null, event_end_time: null }],
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<BookingsManagement />, { route: "/admin/bookings", path: "/admin/bookings" });
+
+    await screen.findByText("Priya Kumar");
+    await settle(325);
+    const row = screen.getByText("Priya Kumar").closest("tr")!;
+    await user.click(within(row).getByRole("button", { name: "Edit" }));
+
+    const dialog = await screen.findByRole("dialog");
+    const customerName = within(dialog).getByDisplayValue("Priya Kumar");
+    await user.clear(customerName);
+    await user.type(customerName, "Priya K.");
+    await user.click(within(dialog).getByRole("button", { name: "Save Changes" }));
+
+    expect(await within(dialog).findByText("Priya K.")).toBeInTheDocument();
+    expect(lastUpdate("bookings")?.payload).toMatchObject({
+      customer_name: "Priya K.",
+      hall_id: dbHall.id,
+      event_start_time: null,
+      event_end_time: null,
+    });
+  });
+
   it("cancels a booking with a reason and releases its inventory", async () => {
     setTableData({ bookings: [hallBooking("confirmed")] });
     const user = userEvent.setup();

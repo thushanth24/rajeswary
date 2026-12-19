@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Calendar, CheckCircle, XCircle, Clock, Eye, AlertTriangle, Search, Download, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Calendar, CheckCircle, XCircle, Clock, Eye, Pencil, AlertTriangle, Search, Download, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { format, differenceInHours, isPast, startOfDay } from 'date-fns';
 import { menus } from '@/data/services';
 import { cn } from '@/lib/utils';
@@ -142,6 +142,7 @@ const BookingsManagement = () => {
   const [cancellationReason, setCancellationReason] = useState('');
   const [isCancelling, setIsCancelling] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [editConflictMessage, setEditConflictMessage] = useState<string | null>(null);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
   const { column: sortColumn, ascending: sortAscending } = bookingSortOptions[bookingSort];
@@ -249,10 +250,10 @@ const BookingsManagement = () => {
     fetchAllHalls();
   }, [isAdmin]);
 
-  const fetchBookings = useCallback(async () => {
+  const fetchBookings = useCallback(async (showLoading = true) => {
     if (isHallManager && !managerHallsLoaded) return;
 
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       if (isHallManager && managerHallIds.length === 0) {
         setBookings([]);
@@ -306,7 +307,7 @@ const BookingsManagement = () => {
         description: 'Failed to load bookings',
       });
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [currentPage, statusFilter, hallFilter, debouncedSearch, sortColumn, sortAscending, isHallManager, managerHallIds, managerHallsLoaded, toast]);
 
@@ -617,12 +618,14 @@ const BookingsManagement = () => {
     }
   };
 
-  const openDetail = (booking: Booking) => {
+  const canEditBooking = (hallId: string) => isAdmin || (isHallManager && managerHallIds.includes(hallId));
+
+  const openDetail = (booking: Booking, edit = false) => {
     const parsedRequests = parseSpecialRequests(booking.special_requests);
 
     setSelectedBooking(booking);
     setInternalNotes(booking.internal_notes || '');
-    setIsEditing(false);
+    setIsEditing(edit && canEditBooking(booking.hall_id));
     setEditValues({
       customer_name: booking.customer_name,
       customer_phone: booking.customer_phone,
@@ -832,6 +835,15 @@ const BookingsManagement = () => {
     const selectedSlot = timeSlots.find((slot) => slot.id === editValues.time_slot);
     const newStart = selectedSlot?.start || editValues.event_start_time.trim() || null;
     const newEnd = selectedSlot?.end || editValues.event_end_time.trim() || null;
+    const becomesReserved = ['confirmed', 'completed'].includes(editValues.status)
+      && !['confirmed', 'completed'].includes(selectedBooking.status);
+    const scheduleUnchanged = editValues.hall_id === selectedBooking.hall_id
+      && editValues.event_date === selectedBooking.event_date
+      && (editValues.section_id || null) === selectedBooking.section_id
+      && newStart?.slice(0, 5) === selectedBooking.event_start_time?.slice(0, 5)
+      && newEnd?.slice(0, 5) === selectedBooking.event_end_time?.slice(0, 5);
+
+    if (scheduleUnchanged && !becomesReserved) return null;
 
     if (!newStart || !newEnd) {
       return 'Please select a time slot.';
@@ -908,6 +920,7 @@ const BookingsManagement = () => {
   useEffect(() => {
     if (!isEditing) {
       setEditConflictMessage(null);
+      setIsCheckingAvailability(false);
       return;
     }
 
@@ -933,6 +946,7 @@ const BookingsManagement = () => {
     editValues.event_start_time,
     editValues.event_end_time,
     editValues.section_id,
+    editValues.status,
     editSections,
     selectedBooking?.id,
   ]);
@@ -976,7 +990,7 @@ const BookingsManagement = () => {
   }, [isAdmin, isHallManager, isDetailDialogOpen, editValues.hall_id]);
 
   const handleEditSave = async () => {
-    if (!selectedBooking) return;
+    if (!selectedBooking || !canEditBooking(selectedBooking.hall_id) || !canEditBooking(editValues.hall_id) || isSavingEdit) return;
 
     const expectedGuestsValue = editValues.expected_guests.trim()
       ? Number.parseInt(editValues.expected_guests, 10)
@@ -989,7 +1003,8 @@ const BookingsManagement = () => {
     const selectedHallName = hallOptions.find((hall) => hall.id === editValues.hall_id)?.name;
     const selectedSectionName = editSections.find((section) => section.id === editValues.section_id)?.name || null;
 
-    if (['confirmed', 'completed'].includes(editValues.status)) {
+    setIsSavingEdit(true);
+    try {
       const availabilityError = await checkEditAvailability();
       if (availabilityError) {
         toast({
@@ -999,10 +1014,8 @@ const BookingsManagement = () => {
         });
         return;
       }
-    }
 
-    try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('bookings')
         .update({
           customer_name: editValues.customer_name.trim(),
@@ -1022,9 +1035,12 @@ const BookingsManagement = () => {
           internal_notes: editValues.internal_notes.trim() || null,
           is_manual_booking: editValues.is_manual_booking,
         })
-        .eq('id', selectedBooking.id);
+        .eq('id', selectedBooking.id)
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) throw new Error('This booking could not be updated. Check that it is still assigned to your hall.');
 
       toast({
         title: 'Success',
@@ -1057,12 +1073,18 @@ const BookingsManagement = () => {
       setInternalNotes(updatedBooking.internal_notes || '');
       setBookings((prev) => prev.map((b) => (b.id === updatedBooking.id ? updatedBooking : b)));
       setIsEditing(false);
+      if (updatedBooking.event_date !== selectedBooking.event_date || updatedBooking.status !== selectedBooking.status
+        || updatedBooking.hall_id !== selectedBooking.hall_id || debouncedSearch.trim()) {
+        void fetchBookings(false);
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Error',
         description: error.message,
       });
+    } finally {
+      setIsSavingEdit(false);
     }
   };
 
@@ -1231,14 +1253,21 @@ const BookingsManagement = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Button
                             variant="ghost"
                             size="sm"
+                            aria-label="View booking"
                             onClick={() => openDetail(booking)}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
+                          {isHallManager && canEditBooking(booking.hall_id) && (
+                            <Button variant="outline" size="sm" onClick={() => openDetail(booking, true)}>
+                              <Pencil className="mr-1 h-4 w-4" />
+                              Edit
+                            </Button>
+                          )}
                           {booking.status === 'new' && isHallManager && (
                             <Button
                               variant="outline"
@@ -1321,7 +1350,9 @@ const BookingsManagement = () => {
         </Card>
 
         {/* Booking Detail Dialog */}
-        <Dialog open={isDetailDialogOpen} onOpenChange={setIsDetailDialogOpen}>
+        <Dialog open={isDetailDialogOpen} onOpenChange={(open) => {
+          if (!isSavingEdit) setIsDetailDialogOpen(open);
+        }}>
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto pr-14">
             <DialogHeader>
               <div className="flex items-center justify-between gap-3">
@@ -1333,8 +1364,8 @@ const BookingsManagement = () => {
                     </span>
                   )}
                 </DialogTitle>
-                {(isAdmin || isHallManager) && !isEditing && (
-                  <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                {selectedBooking && canEditBooking(selectedBooking.hall_id) && !isEditing && (
+                  <Button variant="outline" size="sm" onClick={() => openDetail(selectedBooking, true)}>
                     Edit Details
                   </Button>
                 )}
@@ -1885,11 +1916,11 @@ const BookingsManagement = () => {
 
                 {isEditing && (
                   <DialogFooter className="gap-2">
-                    <Button variant="outline" onClick={() => setIsEditing(false)}>
+                    <Button variant="outline" onClick={() => setIsEditing(false)} disabled={isSavingEdit}>
                       Cancel
                     </Button>
-                    <Button onClick={handleEditSave} disabled={!!editConflictMessage || isCheckingAvailability}>
-                      Save Changes
+                    <Button onClick={handleEditSave} disabled={!!editConflictMessage || isCheckingAvailability || isSavingEdit}>
+                      {isSavingEdit ? 'Saving…' : 'Save Changes'}
                     </Button>
                   </DialogFooter>
                 )}
